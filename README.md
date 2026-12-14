@@ -1,4 +1,3 @@
-[README-backend-defensa.md](https://github.com/user-attachments/files/35433216/README-backend-defensa.md)
 # MPAZ PRO — Backend
 
 Microservicios Spring Boot + **Spring Cloud Gateway MVC** + MySQL 8, orquestados con **Docker Compose**.
@@ -10,7 +9,7 @@ El cliente Android consume únicamente el **API Gateway**. El puerto externo pre
 | Servicio | Puerto interno Docker | Puerto del PC | Responsabilidad |
 |---|---:|---:|---|
 | `gateway` | 8080 | 18080 | Enrutamiento `/api/v1/**` |
-| `ms-admin` | 8081 | — | Auth JWT, usuarios, cursos, matrículas, historial UTP |
+| `ms-admin` | 8081 | — | Auth JWT, registro, recuperación de clave, perfil, usuarios, cursos, matrículas, historial UTP |
 | `ms-contenidos` | 8082 | — | Asignaturas, unidades, OA, materiales, recursos |
 | `ms-actividades-evaluaciones` | 8083 | — | Prácticas, preguntas, prueba final |
 | `ms-progreso` | 8084 | — | Asignaciones, envíos, intentos, informes |
@@ -22,7 +21,7 @@ Los microservicios se comunican mediante la red interna de Docker. Solo se publi
 
 - Git y Docker Desktop con Docker Compose.
 - En Windows, PowerShell. No es necesario instalar Java o MySQL en el PC si se usa Docker para todo el backend.
-- Usar la rama `fix` mientras las correcciones no estén integradas en `main`.
+- Usar la rama `main`.
 
 ## Iniciar en Windows
 
@@ -150,11 +149,31 @@ Content-Type: application/json
 {"codigoUsuario":"UTP01","clave":"demo1234"}
 ```
 
-Usuarios: `UTP01`, `DOC01`, `EST01` — clave `demo1234`.
+Usuarios: `UTP01`, `DOC01`, `EST01`, `ADM01` — clave `demo1234`.
+Respuesta de seguridad de los usuarios demo: `firulais`.
+
+| Rol | Rutas exclusivas |
+|---|---|
+| ADMIN | `/api/v1/usuarios/**`, `/api/v1/admin/cursos/**`, `/api/v1/admin/matriculas/**` |
+| UTP | `/api/v1/utp/**` |
+| DOCENTE | `/api/v1/docente/**` |
+| ESTUDIANTE | `/api/v1/estudiante/**` |
+
+## Cuenta de usuario
+
+| Método y ruta | Acceso | Descripción |
+|---|---|---|
+| `POST /api/v1/auth/registro` | público | Crea una cuenta **ESTUDIANTE** con pregunta de seguridad |
+| `POST /api/v1/auth/recuperacion/pregunta` | público | Devuelve la pregunta de seguridad del usuario |
+| `POST /api/v1/auth/recuperacion` | público | Cambia la clave si la respuesta es correcta |
+| `PUT /api/v1/auth/perfil` | con sesión | Edita nombre, clave o pregunta (lo sensible exige la clave actual) |
+
+Si la cuenta está desactivada, `demo-login` responde **403** solo cuando la clave es correcta. En cualquier otro caso responde 401, para no revelar qué cuentas existen.
 
 ## Semilla relevante
 
 - Curso `1` *2° Básico A* + matrícula EST01 (`ms-admin` V5).
+- Usuario `ADM01` (V6) y preguntas de seguridad demo (V7).
 - Unidad `10` + OA **`31`** + material publicados (`ms-contenidos` V3).
 - Asignación demo OA 31 (`ms-progreso`).
 - Actividad/prueba del OA 31 (`ms-actividades-evaluaciones`).
@@ -167,4 +186,6 @@ Usuarios: `UTP01`, `DOC01`, `EST01` — clave `demo1234`.
 
 ## App Android
 
-Ver el README del [frontend Android](https://github.com/jimm-volition/mpaz-pro) (rama `fix` mientras esté pendiente la integración).
+Ver el README del [frontend Android](https://github.com/jimm-volition/mpaz-pro): funcionalidades, endpoints, APK firmado y pruebas.
+
+Planificación del equipo: [tablero Trello](https://trello.com/b/eZ90zVyF/mpaz-pro).

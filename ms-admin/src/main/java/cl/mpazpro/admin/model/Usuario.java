@@ -46,4 +46,10 @@ public class Usuario {
 
     @Column(nullable = false)
     private Boolean activo = true;
+
+    @Column(name = "pregunta_seguridad", length = 150)
+    private String preguntaSeguridad;
+
+    @Column(name = "respuesta_hash", length = 255)
+    private String respuestaHash;
 }
