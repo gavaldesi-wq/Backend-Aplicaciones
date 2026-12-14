@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/utp/cursos")
+@RequestMapping("/api/v1/admin/cursos")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('UTP')")
+@PreAuthorize("hasRole('ADMIN')")
 public class CursoController {
 
     private final CursoService cursoService;
