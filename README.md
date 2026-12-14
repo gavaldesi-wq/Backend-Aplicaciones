@@ -187,3 +187,5 @@ Si la cuenta está desactivada, `demo-login` responde **403** solo cuando la cla
 ## App Android
 
 Ver el README del [frontend Android](https://github.com/jimm-volition/mpaz-pro): funcionalidades, endpoints, APK firmado y pruebas.
+
+Planificación del equipo: [tablero Trello](https://trello.com/b/eZ90zVyF/mpaz-pro).
