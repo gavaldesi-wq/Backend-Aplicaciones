@@ -54,7 +54,10 @@ public class SecurityConfig {
 
                     
                     .requestMatchers(
-                            "/api/v1/auth/demo-login"
+                            "/api/v1/auth/demo-login",
+                            "/api/v1/auth/registro",
+                            "/api/v1/auth/recuperacion",
+                            "/api/v1/auth/recuperacion/pregunta"
                     ).permitAll()
 
                     
@@ -66,7 +69,8 @@ public class SecurityConfig {
 
                     
                     .requestMatchers(
-                            "/api/v1/auth/me"
+                            "/api/v1/auth/me",
+                            "/api/v1/auth/perfil"
                     ).authenticated()
 
                     
