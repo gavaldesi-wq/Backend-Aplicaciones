@@ -30,7 +30,7 @@ spring:
             - id: admin
               uri: ${MPAZ_ADMIN_URL:http://127.0.0.1:8081}
               predicates:
-                - Path=/api/v1/auth/**,/api/v1/usuarios/**,/api/v1/utp/cursos/**,/api/v1/utp/matriculas/**,/api/v1/utp/unidades/*/historial,/api/v1/utp/historial-aprobaciones,/api/v1/docente/cursos,/api/v1/docente/estudiantes
+                - Path=/api/v1/auth/**,/api/v1/usuarios/**,/api/v1/admin/**,/api/v1/utp/unidades/*/historial,/api/v1/utp/historial-aprobaciones,/api/v1/docente/cursos,/api/v1/docente/estudiantes
             - id: contenidos
               uri: ${MPAZ_CONTENIDOS_URL:http://127.0.0.1:8082}
               predicates:

@@ -71,8 +71,12 @@ public class SecurityConfig {
 
                     
                     .requestMatchers(
-                            "/api/v1/utp/**",
+                            "/api/v1/admin/**",
                             "/api/v1/usuarios/**"
+                    ).hasRole("ADMIN")
+
+                    .requestMatchers(
+                            "/api/v1/utp/**"
                     ).hasRole("UTP")
 
                    
