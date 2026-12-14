@@ -1,5 +1,9 @@
 package cl.mpazpro.progreso.service;
 
+import cl.mpazpro.progreso.model.Asignacion;
+
+import cl.mpazpro.progreso.client.AdminCliente;
+
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -25,9 +29,9 @@ public class DocenteResultadoService {
     private final EnvioActividadRepository envioRepository;
     private final IntentoPruebaRepository intentoRepository;
     private final RespuestaEstudianteRepository respuestaRepository;
-    private static final long ESTUDIANTE_CONOCIDO = 3L;
     private final AsignacionRepository asignacionRepository;
     private final SesionActual sesionActual;
+    private final AdminCliente adminCliente;
 
     @Transactional(readOnly = true)
     public ResultadosEstudianteDTO obtener(Long estudianteId) {
@@ -57,14 +61,21 @@ public class DocenteResultadoService {
         return dto;
     }
     
+    /** El docente ve resultados de estudiantes con una asignación suya, directa o a todo su curso. */
     private boolean cubre(Long estudianteId) {
         long docenteId = sesionActual.docenteId();
-        return asignacionRepository.findByActivaTrue().stream().anyMatch(asignacion ->
-                Long.valueOf(docenteId).equals(asignacion.getDocenteId())
-                        && (Long.valueOf(estudianteId).equals(asignacion.getEstudianteId())
-                                || (asignacion.getEstudianteId() == null
-                                        && Long.valueOf(ESTUDIANTE_CONOCIDO).equals(estudianteId)))
-        );
+        List<Asignacion> delDocente = asignacionRepository.findByActivaTrue().stream()
+                .filter(asignacion -> Long.valueOf(docenteId).equals(asignacion.getDocenteId()))
+                .toList();
+
+        if (delDocente.stream().anyMatch(a -> estudianteId.equals(a.getEstudianteId()))) {
+            return true;
+        }
+        return delDocente.stream()
+                .filter(asignacion -> asignacion.getEstudianteId() == null)
+                .map(Asignacion::getCursoId)
+                .distinct()
+                .anyMatch(cursoId -> adminCliente.estudiantesDelCurso(cursoId).contains(estudianteId));
     }
 
     private EnvioResultadoDTO aEnvio(EnvioActividad envio) {

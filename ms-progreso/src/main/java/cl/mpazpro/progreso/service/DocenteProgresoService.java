@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import cl.mpazpro.progreso.dto.ProgresoEstudianteDTO;
 import cl.mpazpro.progreso.dto.SeguimientoDTO;
 import cl.mpazpro.progreso.model.Asignacion;
+import cl.mpazpro.progreso.client.AdminCliente;
 import cl.mpazpro.progreso.repository.AsignacionRepository;
 import cl.mpazpro.progreso.repository.ProgresoRepository;
 import cl.mpazpro.progreso.security.SesionActual;
@@ -20,11 +21,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DocenteProgresoService {
 
-    private static final long ESTUDIANTE_CONOCIDO = 3L;
-
     private final AsignacionRepository asignacionRepository;
     private final ProgresoRepository progresoRepository;
     private final SesionActual sesionActual;
+    private final AdminCliente adminCliente;
 
     @Transactional(readOnly = true)
     public SeguimientoDTO obtener(Long cursoId, Long objetivoAprendizajeId) {
@@ -39,7 +39,8 @@ public class DocenteProgresoService {
                 continue;
             }
             if (asignacion.getEstudianteId() == null) {
-                estudiantes.add(ESTUDIANTE_CONOCIDO);
+                // Asignación a todo el curso: aplica a cada estudiante matriculado.
+                estudiantes.addAll(adminCliente.estudiantesDelCurso(cursoId));
             } else {
                 estudiantes.add(asignacion.getEstudianteId());
             }
