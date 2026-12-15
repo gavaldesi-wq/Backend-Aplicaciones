@@ -86,6 +86,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      ms-admin:
+        condition: service_healthy
       ms-actividades-evaluaciones:
         condition: service_healthy
       ms-contenidos:
@@ -97,6 +99,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mpaz_progreso
       MPAZ_ACTIVIDADES_URL: http://ms-actividades-evaluaciones:8083
       MPAZ_CONTENIDOS_URL: http://ms-contenidos:8082
+      MPAZ_ADMIN_URL: http://ms-admin:8081
     healthcheck: *health-java
 
   gateway:

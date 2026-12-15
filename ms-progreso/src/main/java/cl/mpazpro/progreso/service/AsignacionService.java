@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import cl.mpazpro.progreso.client.AdminCliente;
 import cl.mpazpro.progreso.dto.AsignacionDTO;
 import cl.mpazpro.progreso.model.Asignacion;
 import cl.mpazpro.progreso.repository.AsignacionRepository;
@@ -18,10 +19,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AsignacionService {
 
-    private static final long ESTUDIANTE_CONOCIDO = 3L;
-
     private final AsignacionRepository asignacionRepository;
     private final SesionActual sesionActual;
+    private final AdminCliente adminCliente;
 
     @Transactional
     public AsignacionDTO save(AsignacionDTO dto) {
@@ -32,8 +32,10 @@ public class AsignacionService {
             );
         }
 
+        // El estudiante debe tener matrícula activa en el curso (lo confirma ms-admin).
         if (dto.getEstudianteId() != null
-                && dto.getEstudianteId() != ESTUDIANTE_CONOCIDO) {
+                && !adminCliente.estudiantesDelCurso(dto.getCursoId())
+                        .contains(dto.getEstudianteId())) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "El estudiante no pertenece al curso"
@@ -90,6 +92,9 @@ public class AsignacionService {
         asignacion.setDisponibleDesde(dto.getDisponibleDesde());
         asignacion.setDisponibleHasta(dto.getDisponibleHasta());
         asignacion.setLimiteIntentosPrueba(dto.getLimiteIntentosPrueba());
+        if (dto.getActiva() != null) {
+            asignacion.setActiva(dto.getActiva());
+        }
         asignacion.setActualizadoEn(Instant.now());
     
         return AsignacionDTO.fromModel(asignacionRepository.save(asignacion));
